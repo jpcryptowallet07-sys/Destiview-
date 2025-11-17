@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Facebook, Instagram, Twitter } from "lucide-react";
-import logo from "@/assets/logo.jpg";
+import logo from "@/assets/logo.png";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -11,9 +11,9 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="space-y-4">
-            <img src={logo} alt="Wanderwise Logo" className="h-12 w-auto brightness-0 invert" />
+            <img src={logo} alt="Destiview Logo" className="h-14 w-auto brightness-[1.2]" />
             <p className="text-sm opacity-90">
-              Your Gateway to Southeast Asia Adventures
+              Wander. Discover. Repeat.
             </p>
           </div>
 
