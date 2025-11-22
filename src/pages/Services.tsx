@@ -201,14 +201,23 @@ const Services = () => {
           </div>
         </section>
 
-        {/* Tabs Section */}
+        {/* Main Services Tabs Section */}
         <section className="py-16">
           <div className="container mx-auto px-4">
-            <Tabs defaultValue="international" className="w-full">
-              <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-12">
-                <TabsTrigger value="international">International Trips</TabsTrigger>
-                <TabsTrigger value="domestic">Domestic Trips</TabsTrigger>
+            <Tabs defaultValue="packages" className="w-full">
+              <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-3 mb-12">
+                <TabsTrigger value="packages">Tour Packages</TabsTrigger>
+                <TabsTrigger value="visa">Visa Services</TabsTrigger>
+                <TabsTrigger value="flights">Flight Booking</TabsTrigger>
               </TabsList>
+              
+              {/* Tour Packages Tab */}
+              <TabsContent value="packages">
+                <Tabs defaultValue="international" className="w-full">
+                  <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-12">
+                    <TabsTrigger value="international">International Trips</TabsTrigger>
+                    <TabsTrigger value="domestic">Domestic Trips</TabsTrigger>
+                  </TabsList>
               
               <TabsContent value="international" className="space-y-16">
                 {destinations.map((destination, index) => (
@@ -384,6 +393,197 @@ const Services = () => {
                         </Button>
                       </div>
                     </form>
+                  </Card>
+                </div>
+                  </TabsContent>
+                </Tabs>
+              </TabsContent>
+
+              {/* Visa Services Tab */}
+              <TabsContent value="visa">
+                <div className="max-w-5xl mx-auto">
+                  <div className="text-center mb-12">
+                    <h2 className="font-heading text-4xl font-bold mb-4">Visa Services</h2>
+                    <p className="text-muted-foreground text-lg">
+                      Hassle-free visa assistance for your international travels
+                    </p>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                    <Card className="p-6 shadow-card">
+                      <h3 className="font-heading text-2xl font-bold mb-4">Tourist Visa</h3>
+                      <ul className="space-y-3 text-muted-foreground mb-6">
+                        <li className="flex items-start">
+                          <span className="text-accent mr-2">✓</span>
+                          <span>Complete documentation assistance</span>
+                        </li>
+                        <li className="flex items-start">
+                          <span className="text-accent mr-2">✓</span>
+                          <span>Application form filling support</span>
+                        </li>
+                        <li className="flex items-start">
+                          <span className="text-accent mr-2">✓</span>
+                          <span>Interview preparation guidance</span>
+                        </li>
+                        <li className="flex items-start">
+                          <span className="text-accent mr-2">✓</span>
+                          <span>Appointment scheduling</span>
+                        </li>
+                      </ul>
+                      <Link to="/contact">
+                        <Button className="w-full">Apply Now</Button>
+                      </Link>
+                    </Card>
+
+                    <Card className="p-6 shadow-card">
+                      <h3 className="font-heading text-2xl font-bold mb-4">Business Visa</h3>
+                      <ul className="space-y-3 text-muted-foreground mb-6">
+                        <li className="flex items-start">
+                          <span className="text-accent mr-2">✓</span>
+                          <span>Express processing available</span>
+                        </li>
+                        <li className="flex items-start">
+                          <span className="text-accent mr-2">✓</span>
+                          <span>Business invitation letter support</span>
+                        </li>
+                        <li className="flex items-start">
+                          <span className="text-accent mr-2">✓</span>
+                          <span>Multiple entry visa assistance</span>
+                        </li>
+                        <li className="flex items-start">
+                          <span className="text-accent mr-2">✓</span>
+                          <span>Document verification</span>
+                        </li>
+                      </ul>
+                      <Link to="/contact">
+                        <Button className="w-full">Apply Now</Button>
+                      </Link>
+                    </Card>
+                  </div>
+
+                  <Card className="p-8 bg-muted/50">
+                    <h3 className="font-heading text-2xl font-bold mb-4 text-center">Countries We Cover</h3>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                      <div className="p-3">
+                        <p className="font-semibold">Singapore</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="font-semibold">Thailand</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="font-semibold">Malaysia</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="font-semibold">Vietnam</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="font-semibold">Cambodia</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="font-semibold">Indonesia</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="font-semibold">Dubai (UAE)</p>
+                      </div>
+                      <div className="p-3">
+                        <p className="font-semibold">& More</p>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              </TabsContent>
+
+              {/* Flight Booking Tab */}
+              <TabsContent value="flights">
+                <div className="max-w-5xl mx-auto">
+                  <div className="text-center mb-12">
+                    <h2 className="font-heading text-4xl font-bold mb-4">Flight Booking Services</h2>
+                    <p className="text-muted-foreground text-lg">
+                      Best deals on domestic and international flights
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <Card className="p-6 shadow-card text-center">
+                      <div className="text-4xl mb-4">✈️</div>
+                      <h3 className="font-heading text-xl font-bold mb-3">Domestic Flights</h3>
+                      <p className="text-muted-foreground mb-4">
+                        Competitive prices on all major Indian airlines
+                      </p>
+                      <ul className="text-sm text-muted-foreground space-y-2 mb-6">
+                        <li>• IndiGo</li>
+                        <li>• Air India</li>
+                        <li>• SpiceJet</li>
+                        <li>• Vistara</li>
+                      </ul>
+                    </Card>
+
+                    <Card className="p-6 shadow-card text-center">
+                      <div className="text-4xl mb-4">🌏</div>
+                      <h3 className="font-heading text-xl font-bold mb-3">International Flights</h3>
+                      <p className="text-muted-foreground mb-4">
+                        Best rates on global airlines
+                      </p>
+                      <ul className="text-sm text-muted-foreground space-y-2 mb-6">
+                        <li>• Emirates</li>
+                        <li>• Singapore Airlines</li>
+                        <li>• Thai Airways</li>
+                        <li>• Qatar Airways</li>
+                      </ul>
+                    </Card>
+
+                    <Card className="p-6 shadow-card text-center">
+                      <div className="text-4xl mb-4">💼</div>
+                      <h3 className="font-heading text-xl font-bold mb-3">Group Bookings</h3>
+                      <p className="text-muted-foreground mb-4">
+                        Special discounts for group travel
+                      </p>
+                      <ul className="text-sm text-muted-foreground space-y-2 mb-6">
+                        <li>• Family packages</li>
+                        <li>• Corporate travel</li>
+                        <li>• Educational tours</li>
+                        <li>• Wedding groups</li>
+                      </ul>
+                    </Card>
+                  </div>
+
+                  <Card className="p-8 shadow-card">
+                    <h3 className="font-heading text-2xl font-bold mb-6 text-center">Why Book With Us?</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="flex items-start space-x-3">
+                        <span className="text-accent text-2xl">✓</span>
+                        <div>
+                          <h4 className="font-semibold mb-1">Best Price Guarantee</h4>
+                          <p className="text-sm text-muted-foreground">We match or beat any competitor's price</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start space-x-3">
+                        <span className="text-accent text-2xl">✓</span>
+                        <div>
+                          <h4 className="font-semibold mb-1">24/7 Support</h4>
+                          <p className="text-sm text-muted-foreground">Round-the-clock customer assistance</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start space-x-3">
+                        <span className="text-accent text-2xl">✓</span>
+                        <div>
+                          <h4 className="font-semibold mb-1">Easy Cancellation</h4>
+                          <p className="text-sm text-muted-foreground">Flexible cancellation and refund policies</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start space-x-3">
+                        <span className="text-accent text-2xl">✓</span>
+                        <div>
+                          <h4 className="font-semibold mb-1">Instant Confirmation</h4>
+                          <p className="text-sm text-muted-foreground">Get your tickets immediately via email</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-8 text-center">
+                      <Link to="/contact">
+                        <Button size="lg">Book Your Flight Now</Button>
+                      </Link>
+                    </div>
                   </Card>
                 </div>
               </TabsContent>
