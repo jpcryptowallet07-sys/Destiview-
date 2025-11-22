@@ -8,7 +8,9 @@ const Header = () => {
 
   const navLinks = [
     { name: "Home", path: "/" },
-    { name: "Services", path: "/services" },
+    { name: "Tour Packages", path: "/tour-packages" },
+    { name: "Flight Booking", path: "/flight-booking" },
+    { name: "Visa Services", path: "/visa-services" },
     { name: "Resources", path: "/resources" },
     { name: "About", path: "/about" },
     { name: "Contact", path: "/contact" },
