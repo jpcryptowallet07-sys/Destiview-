@@ -13,6 +13,7 @@ import vietnamImage from "@/assets/vietnam.jpg";
 import cambodiaImage from "@/assets/cambodia.jpg";
 import malaysiaImage from "@/assets/malaysia.jpg";
 import thailandImage from "@/assets/thailand.jpg";
+import dubaiImage from "@/assets/dubai.jpg";
 import { Link } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -166,6 +167,19 @@ const Services = () => {
         "Chiang Mai - Cultural heart of northern Thailand",
         "Floating Markets - Traditional riverside commerce",
         "Ayutthaya - Ancient capital ruins",
+      ],
+    },
+    {
+      id: "dubai",
+      name: "Dubai",
+      image: dubaiImage,
+      culture: "Dubai is a dazzling fusion of Arabian heritage and futuristic innovation. From traditional souks to record-breaking skyscrapers, this city showcases luxury, ambition, and Middle Eastern hospitality at its finest.",
+      attractions: [
+        "Burj Khalifa - World's tallest building",
+        "Palm Jumeirah - Iconic artificial archipelago",
+        "Dubai Mall - Shopping and entertainment megacomplex",
+        "Desert Safari - Dune bashing and Bedouin camps",
+        "Dubai Marina - Modern waterfront district",
       ],
     },
   ];
