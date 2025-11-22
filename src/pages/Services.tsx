@@ -4,6 +4,9 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import singaporeImage from "@/assets/singapore.jpg";
 import baliImage from "@/assets/bali.jpg";
 import vietnamImage from "@/assets/vietnam.jpg";
@@ -11,8 +14,81 @@ import cambodiaImage from "@/assets/cambodia.jpg";
 import malaysiaImage from "@/assets/malaysia.jpg";
 import thailandImage from "@/assets/thailand.jpg";
 import { Link } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const Services = () => {
+  const { toast } = useToast();
+  
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    mobile: "",
+    email: "",
+    destinations: [] as string[],
+    state: "",
+    district: "",
+  });
+
+  const indianStates = [
+    "Kerala", "Rajasthan", "Goa", "Himachal Pradesh", "Kashmir", 
+    "Uttarakhand", "Karnataka", "Tamil Nadu", "Maharashtra", "Gujarat",
+    "West Bengal", "Andhra Pradesh", "Telangana", "Madhya Pradesh"
+  ];
+
+  const handleDestinationToggle = (destination: string) => {
+    setFormData(prev => ({
+      ...prev,
+      destinations: prev.destinations.includes(destination)
+        ? prev.destinations.filter(d => d !== destination)
+        : [...prev.destinations, destination]
+    }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.firstName || !formData.lastName || !formData.mobile || !formData.email) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.destinations.length === 0) {
+      toast({
+        title: "Select Destination",
+        description: "Please select at least one destination",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Form Submitted!",
+      description: "We'll contact you shortly with travel details.",
+    });
+
+    // Reset form
+    setFormData({
+      firstName: "",
+      lastName: "",
+      mobile: "",
+      email: "",
+      destinations: [],
+      state: "",
+      district: "",
+    });
+  };
+
+  const handleWhatsApp = () => {
+    const message = `Hi! I'm interested in domestic travel packages.\n\nName: ${formData.firstName} ${formData.lastName}\nMobile: ${formData.mobile}\nEmail: ${formData.email}\nDestinations: ${formData.destinations.join(", ")}\nState: ${formData.state}\nDistrict: ${formData.district}`;
+    const whatsappUrl = `https://wa.me/919876543210?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+  };
+
   const destinations = [
     {
       id: "singapore",
@@ -178,11 +254,123 @@ const Services = () => {
               </TabsContent>
               
               <TabsContent value="domestic">
-                <div className="text-center py-20">
-                  <h3 className="font-heading text-3xl font-bold mb-4">Coming Soon!</h3>
-                  <p className="text-muted-foreground text-lg">
-                    We're working on exciting domestic travel packages. Check back soon!
-                  </p>
+                <div className="max-w-3xl mx-auto">
+                  <Card className="p-8 shadow-card">
+                    <h3 className="font-heading text-3xl font-bold mb-6 text-center">
+                      Domestic Travel Inquiry Form
+                    </h3>
+                    
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                      {/* Name Fields */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="firstName">First Name *</Label>
+                          <Input
+                            id="firstName"
+                            value={formData.firstName}
+                            onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                            placeholder="Enter first name"
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="lastName">Last Name *</Label>
+                          <Input
+                            id="lastName"
+                            value={formData.lastName}
+                            onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                            placeholder="Enter last name"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      {/* Contact Fields */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="mobile">Mobile Number *</Label>
+                          <Input
+                            id="mobile"
+                            type="tel"
+                            value={formData.mobile}
+                            onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
+                            placeholder="+91 98765 43210"
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="email">Email ID *</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            value={formData.email}
+                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                            placeholder="your@email.com"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      {/* Destination Selection */}
+                      <div className="space-y-3">
+                        <Label>Destinations (Select Multiple) *</Label>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                          {indianStates.map((state) => (
+                            <div key={state} className="flex items-center space-x-2">
+                              <Checkbox
+                                id={state}
+                                checked={formData.destinations.includes(state)}
+                                onCheckedChange={() => handleDestinationToggle(state)}
+                              />
+                              <Label 
+                                htmlFor={state} 
+                                className="text-sm font-normal cursor-pointer"
+                              >
+                                {state}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* State and District */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="state">State</Label>
+                          <Input
+                            id="state"
+                            value={formData.state}
+                            onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                            placeholder="Your state"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="district">District</Label>
+                          <Input
+                            id="district"
+                            value={formData.district}
+                            onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                            placeholder="Your district"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Submit Buttons */}
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <Button type="submit" className="flex-1">
+                          Submit Inquiry
+                        </Button>
+                        <Button 
+                          type="button"
+                          onClick={handleWhatsApp}
+                          className="flex-1 bg-whatsapp hover:bg-whatsapp/90"
+                        >
+                          <MessageCircle className="mr-2 h-4 w-4" />
+                          WhatsApp Inquiry
+                        </Button>
+                      </div>
+                    </form>
+                  </Card>
                 </div>
               </TabsContent>
             </Tabs>
