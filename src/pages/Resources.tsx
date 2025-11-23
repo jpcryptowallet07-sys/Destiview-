@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import {
@@ -7,9 +8,18 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { BookOpen } from "lucide-react";
 
 const Resources = () => {
+  const [selectedBlog, setSelectedBlog] = useState<typeof blogPosts[0] | null>(null);
+  
   const faqs = [
     {
       question: "What travel documents do I need?",
@@ -41,26 +51,32 @@ const Resources = () => {
     {
       title: "5 Hidden Gems in Bali",
       description: "Discover secret beaches, waterfalls, and temples away from the crowds",
+      content: "Bali is full of surprises beyond the tourist hotspots. Explore Sekumpul Waterfall in the north, one of Bali's most impressive waterfalls surrounded by lush jungle. Visit Taman Ujung Water Palace for stunning architecture and ocean views. Discover Tukad Cepung Waterfall, where sunlight creates magical beams through the cave opening. Don't miss Sidemen Valley for authentic rice terraces without the crowds. Finally, explore the hidden beaches of Amed for world-class snorkeling and diving spots."
     },
     {
       title: "A Foodie's Guide to Singapore",
       description: "From hawker centers to Michelin stars, explore Singapore's culinary scene",
+      content: "Singapore is a food lover's paradise where street food meets fine dining. Start your culinary journey at Maxwell Food Centre for authentic Hainanese chicken rice. Experience the Michelin-starred hawker stalls like Hill Street Tai Hwa Pork Noodle. Don't miss the laksa at 328 Katong Laksa and char kway teow at Outram Park. For a upscale experience, visit Odette or Burnt Ends. End your food tour with kaya toast at Ya Kun Kaya Toast and durian at any local market."
     },
     {
       title: "Preparing for Your Cambodia Adventure",
       description: "Essential tips for visiting Angkor Wat and beyond",
+      content: "Cambodia offers incredible experiences beyond Angkor Wat. Get your visa on arrival or e-visa before traveling. Plan to visit Angkor Wat at sunrise - arrive by 5 AM for the best views. Dress modestly (covered shoulders and knees) for temple visits. Hire a tuk-tuk driver for the day (around $15-20) to explore multiple temples. Don't miss Ta Prohm temple with its iconic tree roots. Stay in Siem Reap's Pub Street area for dining and nightlife. Bring US dollars as they're widely accepted. Consider visiting in November to February for the best weather."
     },
     {
       title: "Thailand's Most Instagrammable Spots",
       description: "Picture-perfect locations from Bangkok to the islands",
+      content: "Thailand is Instagram gold with endless photo opportunities. Start at Bangkok's Grand Palace for stunning gold architecture and detailed murals. Visit Wat Arun during golden hour for dreamy temple shots. Head to Pai's White Buddha overlooking mountain valleys. Don't miss the floating markets for colorful boat scenes. In Chiang Mai, photograph the golden Doi Suthep temple at sunset. Explore the turquoise waters of Phi Phi Islands and Maya Bay. Capture the long-tail boats at Railay Beach with limestone karsts in the background. Finally, visit the pink Wat Sampran dragon temple near Bangkok."
     },
     {
       title: "Vietnam Travel Guide: North to South",
       description: "A complete itinerary through Vietnam's diverse regions",
+      content: "Vietnam's diversity makes it perfect for a north-to-south journey. Start in Hanoi exploring the Old Quarter and trying pho. Take an overnight cruise in Ha Long Bay among limestone islands. Travel to Sapa for stunning rice terraces and hill tribe villages. Fly to Da Nang and visit the ancient town of Hoi An with its lantern-lit streets. Stop at Hue's Imperial City for historical architecture. Head south to Ho Chi Minh City for vibrant city life and war history. End your journey in the Mekong Delta exploring floating markets. Allow 2-3 weeks for the full experience."
     },
     {
       title: "Budget Travel Tips for Southeast Asia",
       description: "How to experience luxury on a backpacker's budget",
+      content: "Southeast Asia offers incredible value for budget travelers. Book accommodations on Agoda or Hostelworld - expect $5-15 per night for quality hostels or guesthouses. Eat at local street stalls for $1-3 meals instead of tourist restaurants. Use Grab or local buses instead of taxis to save on transport. Book activities through local vendors rather than hotel concierges. Visit during shoulder season (April-May, September-October) for lower prices. Get a local SIM card for cheap data instead of roaming. Take overnight buses or trains to save on accommodation costs. Remember, $30-40 per day can provide a comfortable travel experience with occasional splurges."
     },
   ];
 
@@ -119,7 +135,11 @@ const Resources = () => {
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {blogPosts.map((post) => (
-                <Card key={post.title} className="hover-lift shadow-card">
+                <Card 
+                  key={post.title} 
+                  className="hover-lift shadow-card cursor-pointer transition-all"
+                  onClick={() => setSelectedBlog(post)}
+                >
                   <CardHeader>
                     <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                       <BookOpen className="h-6 w-6 text-primary" />
@@ -139,6 +159,22 @@ const Resources = () => {
       </main>
 
       <Footer />
+      
+      <Dialog open={!!selectedBlog} onOpenChange={() => setSelectedBlog(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-2xl">
+              {selectedBlog?.title}
+            </DialogTitle>
+            <DialogDescription className="text-base">
+              {selectedBlog?.description}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 text-foreground leading-relaxed">
+            {selectedBlog?.content}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
