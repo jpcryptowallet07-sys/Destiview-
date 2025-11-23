@@ -1,19 +1,28 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import logo from "@/assets/logo.png";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
     { name: "Home", path: "/" },
-    { name: "Tour Packages", path: "/tour-packages" },
-    { name: "Flight Booking", path: "/flight-booking" },
-    { name: "Visa Services", path: "/visa-services" },
     { name: "Resources", path: "/resources" },
     { name: "About", path: "/about" },
     { name: "Contact", path: "/contact" },
+  ];
+
+  const serviceLinks = [
+    { name: "Tour Packages", path: "/tour-packages" },
+    { name: "Flight Booking", path: "/flight-booking" },
+    { name: "Visa Services", path: "/visa-services" },
   ];
 
   return (
@@ -35,6 +44,21 @@ const Header = () => {
                 {link.name}
               </Link>
             ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-1 text-foreground hover:text-primary transition-colors font-medium outline-none">
+                Services
+                <ChevronDown className="h-4 w-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                {serviceLinks.map((link) => (
+                  <DropdownMenuItem key={link.name} asChild>
+                    <Link to={link.path} className="cursor-pointer">
+                      {link.name}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -63,6 +87,21 @@ const Header = () => {
                 {link.name}
               </Link>
             ))}
+            <div className="py-2">
+              <div className="font-medium text-foreground mb-2">Services</div>
+              <div className="pl-4 space-y-2">
+                {serviceLinks.map((link) => (
+                  <Link
+                    key={link.name}
+                    to={link.path}
+                    className="block text-foreground hover:text-primary transition-colors font-medium py-2"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </nav>
         )}
       </div>
