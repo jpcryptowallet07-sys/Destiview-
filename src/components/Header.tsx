@@ -12,8 +12,11 @@ import {
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navLinks = [
+  const beforeServiceLinks = [
     { name: "Home", path: "/" },
+  ];
+
+  const afterServiceLinks = [
     { name: "Resources", path: "/resources" },
     { name: "About", path: "/about" },
     { name: "Contact", path: "/contact" },
@@ -35,7 +38,7 @@ const Header = () => {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
+            {beforeServiceLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
@@ -49,7 +52,7 @@ const Header = () => {
                 Services
                 <ChevronDown className="h-4 w-4" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="start" className="w-48 bg-background border-border">
                 {serviceLinks.map((link) => (
                   <DropdownMenuItem key={link.name} asChild>
                     <Link to={link.path} className="cursor-pointer">
@@ -59,6 +62,15 @@ const Header = () => {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+            {afterServiceLinks.map((link) => (
+              <Link
+                key={link.name}
+                to={link.path}
+                className="text-foreground hover:text-primary transition-colors font-medium"
+              >
+                {link.name}
+              </Link>
+            ))}
           </nav>
 
           {/* Mobile Menu Button */}
@@ -77,7 +89,7 @@ const Header = () => {
         {/* Mobile Navigation */}
         {mobileMenuOpen && (
           <nav className="md:hidden py-4 space-y-3 animate-fade-in">
-            {navLinks.map((link) => (
+            {beforeServiceLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
@@ -102,6 +114,16 @@ const Header = () => {
                 ))}
               </div>
             </div>
+            {afterServiceLinks.map((link) => (
+              <Link
+                key={link.name}
+                to={link.path}
+                className="block text-foreground hover:text-primary transition-colors font-medium py-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {link.name}
+              </Link>
+            ))}
           </nav>
         )}
       </div>
