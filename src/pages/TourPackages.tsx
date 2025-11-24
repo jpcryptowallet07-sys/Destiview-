@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -18,9 +20,20 @@ import { Link } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+// Register GSAP ScrollTrigger
+gsap.registerPlugin(ScrollTrigger);
+
 const TourPackages = () => {
   const { toast } = useToast();
   
+  // Animation refs
+  const heroRef = useRef<HTMLElement>(null);
+  const heroTitleRef = useRef<HTMLHeadingElement>(null);
+  const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const destinationRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const formRef = useRef<HTMLDivElement>(null);
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -30,6 +43,8 @@ const TourPackages = () => {
     state: "",
     district: "",
   });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const indianStates = [
     "Kerala", "Rajasthan", "Goa", "Himachal Pradesh", "Kashmir", 
@@ -46,7 +61,7 @@ const TourPackages = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.firstName || !formData.lastName || !formData.mobile || !formData.email) {
@@ -54,6 +69,7 @@ const TourPackages = () => {
         title: "Missing Information",
         description: "Please fill in all required fields",
         variant: "destructive",
+        duration: 5000,
       });
       return;
     }
@@ -63,24 +79,63 @@ const TourPackages = () => {
         title: "Select Destination",
         description: "Please select at least one destination",
         variant: "destructive",
+        duration: 5000,
       });
       return;
     }
 
-    toast({
-      title: "Form Submitted!",
-      description: "We'll contact you shortly with travel details.",
-    });
+    setIsSubmitting(true);
 
-    setFormData({
-      firstName: "",
-      lastName: "",
-      mobile: "",
-      email: "",
-      destinations: [],
-      state: "",
-      district: "",
-    });
+    try {
+     const scriptURL = 'https://script.google.com/macros/s/AKfycbxnn_HWl7MTtede1pLWo68sT4UkfG8QOH8G6f_9adaHsRzoDhxiZvML_xci6KKTSn_5/exec';
+
+      
+      const formDataToSubmit = new FormData();
+      formDataToSubmit.append('First Name', formData.firstName);
+      formDataToSubmit.append('Last Name', formData.lastName);
+      formDataToSubmit.append('Mobile Number', formData.mobile);
+      formDataToSubmit.append('Email ID', formData.email);
+      formDataToSubmit.append('Destinations', formData.destinations.join(', '));
+      formDataToSubmit.append('State', formData.state);
+      formDataToSubmit.append('District', formData.district);
+
+      console.log('Submitting to Google Sheets...');
+
+      await fetch(scriptURL, {
+        method: 'POST',
+        body: formDataToSubmit,
+        mode: 'no-cors'
+      });
+
+      console.log('Submission successful!');
+
+      toast({
+        title: "Form Submitted Successfully!",
+        description: "We'll contact you shortly with travel details.",
+        duration: 5000,
+      });
+
+      setFormData({
+        firstName: "",
+        lastName: "",
+        mobile: "",
+        email: "",
+        destinations: [],
+        state: "",
+        district: "",
+      });
+
+    } catch (error) {
+      console.error('Submission error:', error);
+      toast({
+        title: "Submission Failed",
+        description: "Please try again or contact us via WhatsApp",
+        variant: "destructive",
+        duration: 5000,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleWhatsApp = () => {
@@ -183,17 +238,118 @@ const TourPackages = () => {
     },
   ];
 
+  // GSAP Animations
+  useEffect(() => {
+    // Hero section animations
+    const heroTimeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+    
+    heroTimeline
+      .from(heroTitleRef.current, {
+        y: 80,
+        opacity: 0,
+        duration: 1,
+        delay: 0.2,
+      })
+      .from(
+        heroSubtitleRef.current,
+        {
+          y: 40,
+          opacity: 0,
+          duration: 0.8,
+        },
+        "-=0.6"
+      );
+
+    // Tabs animation
+    gsap.from(tabsRef.current, {
+      scrollTrigger: {
+        trigger: tabsRef.current,
+        start: "top 85%",
+        toggleActions: "play none none none",
+      },
+      y: 30,
+      opacity: 0,
+      duration: 0.8,
+    });
+
+    // Destination cards animation
+    destinationRefs.current.forEach((card, index) => {
+      if (card) {
+        const image = card.querySelector('.destination-image');
+        const content = card.querySelector('.destination-content');
+
+        gsap.from(card, {
+          scrollTrigger: {
+            trigger: card,
+            start: "top 80%",
+            toggleActions: "play none none none",
+          },
+          opacity: 0,
+          duration: 0.6,
+        });
+
+        if (image) {
+          gsap.from(image, {
+            scrollTrigger: {
+              trigger: card,
+              start: "top 75%",
+              toggleActions: "play none none none",
+            },
+            x: index % 2 === 0 ? -50 : 50,
+            opacity: 0,
+            duration: 0.8,
+            delay: 0.2,
+          });
+        }
+
+        if (content) {
+          gsap.from(content, {
+            scrollTrigger: {
+              trigger: card,
+              start: "top 75%",
+              toggleActions: "play none none none",
+            },
+            x: index % 2 === 0 ? 50 : -50,
+            opacity: 0,
+            duration: 0.8,
+            delay: 0.3,
+          });
+        }
+      }
+    });
+
+    // Form animation
+    if (formRef.current) {
+      gsap.from(formRef.current, {
+        scrollTrigger: {
+          trigger: formRef.current,
+          start: "top 80%",
+          toggleActions: "play none none none",
+        },
+        scale: 0.95,
+        opacity: 0,
+        duration: 1,
+        ease: "back.out(1.7)",
+      });
+    }
+
+    // Cleanup
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       
       <main className="flex-grow">
-        <section className="py-20 gradient-hero text-primary-foreground">
+        <section ref={heroRef} className="py-20 gradient-hero text-primary-foreground">
           <div className="container mx-auto px-4 text-center">
-            <h1 className="font-heading text-5xl md:text-6xl font-bold mb-6">
+            <h1 ref={heroTitleRef} className="font-heading text-5xl md:text-6xl font-bold mb-6">
               Tour Packages
             </h1>
-            <p className="text-xl max-w-3xl mx-auto opacity-90">
+            <p ref={heroSubtitleRef} className="text-xl max-w-3xl mx-auto opacity-90">
               Carefully crafted journeys to Southeast Asia's most captivating destinations
             </p>
           </div>
@@ -201,185 +357,190 @@ const TourPackages = () => {
 
         <section className="py-16">
           <div className="container mx-auto px-4">
-            <Tabs defaultValue="international" className="w-full">
-              <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-12">
-                <TabsTrigger value="international">International Trips</TabsTrigger>
-                <TabsTrigger value="domestic">Domestic Trips</TabsTrigger>
-              </TabsList>
-          
-              <TabsContent value="international" className="space-y-16">
-                {internationalTrips.map((destination, index) => (
-                  <div
-                    key={destination.id}
-                    id={destination.id}
-                    className={`grid grid-cols-1 lg:grid-cols-2 gap-8 items-center ${
-                      index % 2 === 1 ? "lg:grid-flow-dense" : ""
-                    }`}
-                  >
-                    <div className={index % 2 === 1 ? "lg:col-start-2" : ""}>
-                      <Card className="overflow-hidden shadow-card">
-                        <img
-                          src={destination.image}
-                          alt={destination.name}
-                          className="w-full h-80 object-cover"
-                        />
-                      </Card>
-                    </div>
-                    
-                    <div className={index % 2 === 1 ? "lg:col-start-1 lg:row-start-1" : ""}>
-                      <h2 className="font-heading text-4xl font-bold mb-4">
-                        {destination.name}
-                      </h2>
+            <div ref={tabsRef}>
+              <Tabs defaultValue="international" className="w-full">
+                <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-12">
+                  <TabsTrigger value="international">International Trips</TabsTrigger>
+                  <TabsTrigger value="domestic">Domestic Trips</TabsTrigger>
+                </TabsList>
+            
+                <TabsContent value="international" className="space-y-16">
+                  {internationalTrips.map((destination, index) => (
+                    <div
+                      key={destination.id}
+                      id={destination.id}
+                      ref={(el) => {
+                        destinationRefs.current[index] = el;
+                      }}
+                      className={`grid grid-cols-1 lg:grid-cols-2 gap-8 items-center ${
+                        index % 2 === 1 ? "lg:grid-flow-dense" : ""
+                      }`}
+                    >
+                      <div className={`destination-image ${index % 2 === 1 ? "lg:col-start-2" : ""}`}>
+                        <Card className="overflow-hidden shadow-card">
+                          <img
+                            src={destination.image}
+                            alt={destination.name}
+                            className="w-full h-80 object-cover"
+                          />
+                        </Card>
+                      </div>
                       
-                      <div className="space-y-4">
-                        <div>
-                          <h3 className="font-heading text-xl font-semibold mb-2 text-primary">
-                            Culture
-                          </h3>
-                          <p className="text-muted-foreground">
-                            {destination.culture}
-                          </p>
-                        </div>
+                      <div className={`destination-content ${index % 2 === 1 ? "lg:col-start-1 lg:row-start-1" : ""}`}>
+                        <h2 className="font-heading text-4xl font-bold mb-4">
+                          {destination.name}
+                        </h2>
                         
-                        <div>
-                          <h3 className="font-heading text-xl font-semibold mb-2 text-primary">
-                            Top Attractions
-                          </h3>
-                          <ul className="space-y-2">
-                            {destination.attractions.map((attraction) => (
-                              <li key={attraction} className="flex items-start">
-                                <span className="text-accent mr-2">•</span>
-                                <span className="text-muted-foreground">{attraction}</span>
-                              </li>
-                            ))}
-                          </ul>
+                        <div className="space-y-4">
+                          <div>
+                            <h3 className="font-heading text-xl font-semibold mb-2 text-primary">
+                              Culture
+                            </h3>
+                            <p className="text-muted-foreground">
+                              {destination.culture}
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <h3 className="font-heading text-xl font-semibold mb-2 text-primary">
+                              Top Attractions
+                            </h3>
+                            <ul className="space-y-2">
+                              {destination.attractions.map((attraction) => (
+                                <li key={attraction} className="flex items-start">
+                                  <span className="text-accent mr-2">•</span>
+                                  <span className="text-muted-foreground">{attraction}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          
+                          <Link to="/contact">
+                            <Button className="mt-4">Book Now</Button>
+                          </Link>
                         </div>
-                        
-                        <Link to="/contact">
-                          <Button className="mt-4">Book Now</Button>
-                        </Link>
                       </div>
                     </div>
+                  ))}
+                </TabsContent>
+            
+                <TabsContent value="domestic">
+                  <div ref={formRef} className="max-w-3xl mx-auto">
+                    <Card className="p-8 shadow-card">
+                      <h3 className="font-heading text-3xl font-bold mb-6 text-center">
+                        Domestic Travel Inquiry Form
+                      </h3>
+                      
+                      <form onSubmit={handleSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="firstName">First Name *</Label>
+                            <Input
+                              id="firstName"
+                              value={formData.firstName}
+                              onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                              placeholder="Enter first name"
+                              required
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="lastName">Last Name *</Label>
+                            <Input
+                              id="lastName"
+                              value={formData.lastName}
+                              onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                              placeholder="Enter last name"
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="mobile">Mobile Number *</Label>
+                            <Input
+                              id="mobile"
+                              type="tel"
+                              value={formData.mobile}
+                              onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
+                              placeholder="+91 98765 43210"
+                              required
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="email">Email ID *</Label>
+                            <Input
+                              id="email"
+                              type="email"
+                              value={formData.email}
+                              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                              placeholder="your@email.com"
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <Label>Destinations (Select Multiple) *</Label>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            {indianStates.map((state) => (
+                              <div key={state} className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={state}
+                                  checked={formData.destinations.includes(state)}
+                                  onCheckedChange={() => handleDestinationToggle(state)}
+                                />
+                                <Label 
+                                  htmlFor={state} 
+                                  className="text-sm font-normal cursor-pointer"
+                                >
+                                  {state}
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="state">State</Label>
+                            <Input
+                              id="state"
+                              value={formData.state}
+                              onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                              placeholder="Your state"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="district">District</Label>
+                            <Input
+                              id="district"
+                              value={formData.district}
+                              onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                              placeholder="Your district"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row gap-3">
+                          <Button type="submit" className="flex-1" disabled={isSubmitting}>
+                            {isSubmitting ? "Submitting..." : "Submit Inquiry"}
+                          </Button>
+                          <Button 
+                            type="button"
+                            onClick={handleWhatsApp}
+                            className="flex-1 bg-whatsapp hover:bg-whatsapp/90"
+                          >
+                            <MessageCircle className="mr-2 h-4 w-4" />
+                            WhatsApp Inquiry
+                          </Button>
+                        </div>
+                      </form>
+                    </Card>
                   </div>
-                ))}
-              </TabsContent>
-          
-              <TabsContent value="domestic">
-                <div className="max-w-3xl mx-auto">
-                  <Card className="p-8 shadow-card">
-                    <h3 className="font-heading text-3xl font-bold mb-6 text-center">
-                      Domestic Travel Inquiry Form
-                    </h3>
-                    
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="firstName">First Name *</Label>
-                          <Input
-                            id="firstName"
-                            value={formData.firstName}
-                            onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                            placeholder="Enter first name"
-                            required
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="lastName">Last Name *</Label>
-                          <Input
-                            id="lastName"
-                            value={formData.lastName}
-                            onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                            placeholder="Enter last name"
-                            required
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="mobile">Mobile Number *</Label>
-                          <Input
-                            id="mobile"
-                            type="tel"
-                            value={formData.mobile}
-                            onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                            placeholder="+91 98765 43210"
-                            required
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="email">Email ID *</Label>
-                          <Input
-                            id="email"
-                            type="email"
-                            value={formData.email}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            placeholder="your@email.com"
-                            required
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-3">
-                        <Label>Destinations (Select Multiple) *</Label>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                          {indianStates.map((state) => (
-                            <div key={state} className="flex items-center space-x-2">
-                              <Checkbox
-                                id={state}
-                                checked={formData.destinations.includes(state)}
-                                onCheckedChange={() => handleDestinationToggle(state)}
-                              />
-                              <Label 
-                                htmlFor={state} 
-                                className="text-sm font-normal cursor-pointer"
-                              >
-                                {state}
-                              </Label>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="state">State</Label>
-                          <Input
-                            id="state"
-                            value={formData.state}
-                            onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                            placeholder="Your state"
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="district">District</Label>
-                          <Input
-                            id="district"
-                            value={formData.district}
-                            onChange={(e) => setFormData({ ...formData, district: e.target.value })}
-                            placeholder="Your district"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row gap-3">
-                        <Button type="submit" className="flex-1">
-                          Submit Inquiry
-                        </Button>
-                        <Button 
-                          type="button"
-                          onClick={handleWhatsApp}
-                          className="flex-1 bg-whatsapp hover:bg-whatsapp/90"
-                        >
-                          <MessageCircle className="mr-2 h-4 w-4" />
-                          WhatsApp Inquiry
-                        </Button>
-                      </div>
-                    </form>
-                  </Card>
-                </div>
-              </TabsContent>
-            </Tabs>
+                </TabsContent>
+              </Tabs>
+            </div>
           </div>
         </section>
       </main>

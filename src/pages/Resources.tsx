@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import {
@@ -17,8 +19,20 @@ import {
 } from "@/components/ui/dialog";
 import { BookOpen } from "lucide-react";
 
+// Register GSAP ScrollTrigger
+gsap.registerPlugin(ScrollTrigger);
+
 const Resources = () => {
   const [selectedBlog, setSelectedBlog] = useState<typeof blogPosts[0] | null>(null);
+  
+  // Animation refs
+  const heroTitleRef = useRef<HTMLHeadingElement>(null);
+  const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
+  const faqTitleRef = useRef<HTMLHeadingElement>(null);
+  const faqItemsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const blogTitleRef = useRef<HTMLHeadingElement>(null);
+  const blogSubtitleRef = useRef<HTMLParagraphElement>(null);
+  const blogCardsRef = useRef<(HTMLDivElement | null)[]>([]);
   
   const faqs = [
     {
@@ -80,6 +94,103 @@ const Resources = () => {
     },
   ];
 
+  // GSAP Animations
+  useEffect(() => {
+    // Hero section animations
+    const heroTimeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+    
+    heroTimeline
+      .from(heroTitleRef.current, {
+        y: 80,
+        opacity: 0,
+        duration: 1,
+        delay: 0.2,
+      })
+      .from(
+        heroSubtitleRef.current,
+        {
+          y: 40,
+          opacity: 0,
+          duration: 0.8,
+        },
+        "-=0.6"
+      );
+
+    // FAQ section title animation
+    gsap.from(faqTitleRef.current, {
+      scrollTrigger: {
+        trigger: faqTitleRef.current,
+        start: "top 80%",
+        toggleActions: "play none none none",
+      },
+      y: 50,
+      opacity: 0,
+      duration: 0.8,
+    });
+
+    // FAQ items stagger animation
+    gsap.from(faqItemsRef.current, {
+      scrollTrigger: {
+        trigger: faqItemsRef.current[0],
+        start: "top 85%",
+        toggleActions: "play none none none",
+      },
+      y: 40,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.1,
+      ease: "power2.out",
+    });
+
+    // Blog section animations
+    gsap.from(blogTitleRef.current, {
+      scrollTrigger: {
+        trigger: blogTitleRef.current,
+        start: "top 80%",
+        toggleActions: "play none none none",
+      },
+      y: 50,
+      opacity: 0,
+      duration: 0.8,
+    });
+
+    gsap.from(blogSubtitleRef.current, {
+      scrollTrigger: {
+        trigger: blogSubtitleRef.current,
+        start: "top 80%",
+        toggleActions: "play none none none",
+      },
+      y: 30,
+      opacity: 0,
+      duration: 0.6,
+      delay: 0.2,
+    });
+
+    // Blog cards stagger animation with different effects
+    blogCardsRef.current.forEach((card, index) => {
+      if (card) {
+        gsap.from(card, {
+          scrollTrigger: {
+            trigger: card,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+          y: 60,
+          opacity: 0,
+          scale: 0.95,
+          duration: 0.7,
+          delay: index * 0.1,
+          ease: "back.out(1.7)",
+        });
+      }
+    });
+
+    // Cleanup
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -88,10 +199,10 @@ const Resources = () => {
         {/* Hero Section */}
         <section className="py-20 gradient-hero text-primary-foreground">
           <div className="container mx-auto px-4 text-center">
-            <h1 className="font-heading text-5xl md:text-6xl font-bold mb-6">
+            <h1 ref={heroTitleRef} className="font-heading text-5xl md:text-6xl font-bold mb-6">
               Travel Resources
             </h1>
-            <p className="text-xl max-w-3xl mx-auto opacity-90">
+            <p ref={heroSubtitleRef} className="text-xl max-w-3xl mx-auto opacity-90">
               Everything you need to know for your Southeast Asia adventure
             </p>
           </div>
@@ -100,24 +211,30 @@ const Resources = () => {
         {/* FAQ Section */}
         <section className="py-16 bg-muted/30">
           <div className="container mx-auto px-4 max-w-4xl">
-            <h2 className="font-heading text-4xl font-bold mb-8 text-center">
+            <h2 ref={faqTitleRef} className="font-heading text-4xl font-bold mb-8 text-center">
               Frequently Asked Questions
             </h2>
             
             <Accordion type="single" collapsible className="space-y-4">
               {faqs.map((faq, index) => (
-                <AccordionItem
+                <div
                   key={index}
-                  value={`item-${index}`}
-                  className="bg-card rounded-lg px-6 shadow-card"
+                  ref={(el) => {
+                    faqItemsRef.current[index] = el;
+                  }}
                 >
-                  <AccordionTrigger className="text-left font-semibold">
-                    {faq.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">
-                    {faq.answer}
-                  </AccordionContent>
-                </AccordionItem>
+                  <AccordionItem
+                    value={`item-${index}`}
+                    className="bg-card rounded-lg px-6 shadow-card"
+                  >
+                    <AccordionTrigger className="text-left font-semibold">
+                      {faq.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground">
+                      {faq.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                </div>
               ))}
             </Accordion>
           </div>
@@ -126,32 +243,38 @@ const Resources = () => {
         {/* Blog Section */}
         <section className="py-16">
           <div className="container mx-auto px-4">
-            <h2 className="font-heading text-4xl font-bold mb-8 text-center">
+            <h2 ref={blogTitleRef} className="font-heading text-4xl font-bold mb-8 text-center">
               Travel Blog
             </h2>
-            <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+            <p ref={blogSubtitleRef} className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
               Expert tips, destination guides, and travel inspiration
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {blogPosts.map((post) => (
-                <Card 
-                  key={post.title} 
-                  className="hover-lift shadow-card cursor-pointer transition-all"
-                  onClick={() => setSelectedBlog(post)}
+              {blogPosts.map((post, index) => (
+                <div
+                  key={post.title}
+                  ref={(el) => {
+                    blogCardsRef.current[index] = el;
+                  }}
                 >
-                  <CardHeader>
-                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                      <BookOpen className="h-6 w-6 text-primary" />
-                    </div>
-                    <CardTitle className="font-heading text-xl">
-                      {post.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">{post.description}</p>
-                  </CardContent>
-                </Card>
+                  <Card 
+                    className="hover-lift shadow-card cursor-pointer transition-all h-full"
+                    onClick={() => setSelectedBlog(post)}
+                  >
+                    <CardHeader>
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                        <BookOpen className="h-6 w-6 text-primary" />
+                      </div>
+                      <CardTitle className="font-heading text-xl">
+                        {post.title}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-muted-foreground">{post.description}</p>
+                    </CardContent>
+                  </Card>
+                </div>
               ))}
             </div>
           </div>
