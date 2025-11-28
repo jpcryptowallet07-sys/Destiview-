@@ -6,15 +6,12 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-primary text-primary-foreground">
+    <footer className="bg-white text-gray-800">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="space-y-4">
-            <img src={logo} alt="Destiview Logo" className="h-24 w-auto" />
-            <p className="text-sm opacity-90">
-              Wander. Discover. Repeat.
-            </p>
+            <img src={logo} alt="Destiview Logo" className="h-32 w-auto" />
           </div>
 
           {/* Quick Links */}
@@ -22,36 +19,82 @@ const Footer = () => {
             <h3 className="font-heading font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/" className="hover:text-accent transition-colors">
+                <Link 
+                  to="/" 
+                  className="group inline-block transition-all duration-300"
+                  style={{ color: '#2a805d' }}
+                >
                   Home
+                  <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="hover:text-accent transition-colors">
-                  Services
-                </Link>
-              </li>
-              <li>
-                <Link to="/resources" className="hover:text-accent transition-colors">
+                <Link 
+                  to="/resources" 
+                  className="group inline-block transition-all duration-300"
+                  style={{ color: '#2a805d' }}
+                >
                   Resources
+                  <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="hover:text-accent transition-colors">
+                <Link 
+                  to="/about" 
+                  className="group inline-block transition-all duration-300"
+                  style={{ color: '#2a805d' }}
+                >
                   About
+                  <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/contact" 
+                  className="group inline-block transition-all duration-300"
+                  style={{ color: '#2a805d' }}
+                >
+                  Contact
+                  <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Contact */}
+          {/* Services */}
           <div>
-            <h3 className="font-heading font-semibold mb-4">Contact</h3>
+            <h3 className="font-heading font-semibold mb-4">Services</h3>
             <ul className="space-y-2 text-sm">
-              <li>Email: info@wanderwise.com</li>
-              <li>Phone: +91 98765 43210</li>
-              <li>Office: #123 MG Road,</li>
-              <li>Bengaluru, India</li>
+              <li>
+                <Link 
+                  to="/tour-packages" 
+                  className="group inline-block transition-all duration-300"
+                  style={{ color: '#2a805d' }}
+                >
+                  Tour Packages
+                  <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/flight-booking" 
+                  className="group inline-block transition-all duration-300"
+                  style={{ color: '#2a805d' }}
+                >
+                  Flight Booking
+                  <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/visa-services" 
+                  className="group inline-block transition-all duration-300"
+                  style={{ color: '#2a805d' }}
+                >
+                  Visa Services
+                  <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -63,7 +106,8 @@ const Footer = () => {
                 href="https://facebook.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-accent transition-colors"
+                className="transition-all duration-300 hover:scale-110"
+                style={{ color: '#2a805d' }}
               >
                 <Facebook className="h-6 w-6" />
               </a>
@@ -71,7 +115,8 @@ const Footer = () => {
                 href="https://instagram.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-accent transition-colors"
+                className="transition-all duration-300 hover:scale-110"
+                style={{ color: '#2a805d' }}
               >
                 <Instagram className="h-6 w-6" />
               </a>
@@ -79,7 +124,8 @@ const Footer = () => {
                 href="https://twitter.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-accent transition-colors"
+                className="transition-all duration-300 hover:scale-110"
+                style={{ color: '#2a805d' }}
               >
                 <Twitter className="h-6 w-6" />
               </a>
@@ -87,8 +133,8 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-8 pt-8 border-t border-primary-foreground/20 text-center text-sm">
-          <p>&copy; {currentYear} Wanderwise. All rights reserved.</p>
+        <div className="mt-8 pt-8 border-t border-gray-200 text-center text-sm text-gray-600">
+          <p>&copy; {currentYear} Destiview. All rights reserved.</p>
         </div>
       </div>
     </footer>
@@ -96,3 +142,4 @@ const Footer = () => {
 };
 
 export default Footer;
+
