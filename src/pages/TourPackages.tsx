@@ -582,7 +582,7 @@ const TourPackages = () => {
                         {/* Adults and Children Count */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="adults">Adults (12+ years) *</Label>
+                            <Label htmlFor="adults">Adults</Label>
                             <div className="flex items-center gap-3">
                               <Button
                                 type="button"
