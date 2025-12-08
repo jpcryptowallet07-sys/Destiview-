@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Twitter } from "lucide-react";
-import logo from "@/assets/destiview-logo.jpg";
+import { Facebook, Instagram } from "lucide-react";
+import logo from "@/assets/logo background remover.png";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -112,22 +112,13 @@ const Footer = () => {
                 <Facebook className="h-6 w-6" />
               </a>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/destiview_"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-all duration-300 hover:scale-110"
                 style={{ color: '#2a805d' }}
               >
                 <Instagram className="h-6 w-6" />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-all duration-300 hover:scale-110"
-                style={{ color: '#2a805d' }}
-              >
-                <Twitter className="h-6 w-6" />
               </a>
             </div>
           </div>
@@ -142,4 +133,3 @@ const Footer = () => {
 };
 
 export default Footer;
-

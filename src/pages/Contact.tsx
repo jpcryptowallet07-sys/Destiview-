@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mail, Phone, MapPin, Facebook, Instagram, Twitter, MessageCircle } from "lucide-react";
+import { Mail, Phone, MapPin, Facebook, Instagram, MessageCircle } from "lucide-react";
 
 // Register GSAP ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
@@ -15,7 +15,6 @@ const Contact = () => {
   const heroTitleRef = useRef<HTMLHeadingElement>(null);
   const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
   const contactInfoRef = useRef<HTMLDivElement>(null);
-  const businessHoursRef = useRef<HTMLDivElement>(null);
   const whatsappButtonRef = useRef<HTMLButtonElement>(null);
   const socialCardRef = useRef<HTMLDivElement>(null);
 
@@ -23,7 +22,7 @@ const Contact = () => {
     const message = encodeURIComponent(
       "Hi! I'm interested in planning a trip to Southeast Asia. Can you help me?"
     );
-    const phoneNumber = "916364404688"; // +91 63644 04688 in international format
+    const phoneNumber = "916364404688"; // +91 6364404688 in international format
     window.open(`https://wa.me/${phoneNumber}?text=${message}`, "_blank");
   };
 
@@ -67,7 +66,6 @@ const Contact = () => {
     // Contact info cards - stagger animation
     const contactCards = [
       contactInfoRef.current,
-      businessHoursRef.current,
       whatsappButtonRef.current,
       socialCardRef.current,
     ];
@@ -139,7 +137,7 @@ const Contact = () => {
                       <Phone className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                       <div>
                         <h3 className="font-semibold mb-1">Phone</h3>
-                        <p className="text-muted-foreground">+91 63644 04688</p>
+                        <p className="text-muted-foreground">+91 6364404688</p>
                         <p className="text-sm text-muted-foreground mt-1">Click to call us</p>
                       </div>
                     </div>
@@ -149,24 +147,11 @@ const Contact = () => {
                       <div>
                         <h3 className="font-semibold mb-1">Office</h3>
                         <p className="text-muted-foreground">
-                          #123 MG Road<br />
-                          Bengaluru, India
+                          #28, Pushkara, Kethohalli<br />
+                          Dodda Aladamara Road<br />
+                          Bengaluru - 562130
                         </p>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Business Hours */}
-              <div ref={businessHoursRef}>
-                <Card className="shadow-card">
-                  <CardContent className="p-8">
-                    <h3 className="font-semibold text-xl mb-4">Business Hours</h3>
-                    <div className="space-y-2 text-muted-foreground">
-                      <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
-                      <p>Saturday: 10:00 AM - 4:00 PM</p>
-                      <p>Sunday: Closed</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -199,22 +184,13 @@ const Contact = () => {
                         <Facebook className="h-8 w-8" />
                       </a>
                       <a
-                        href="https://instagram.com"
+                        href="https://www.instagram.com/destiview_"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-muted-foreground hover:text-primary transition-colors"
                         aria-label="Follow us on Instagram"
                       >
                         <Instagram className="h-8 w-8" />
-                      </a>
-                      <a
-                        href="https://twitter.com"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-primary transition-colors"
-                        aria-label="Follow us on Twitter"
-                      >
-                        <Twitter className="h-8 w-8" />
                       </a>
                     </div>
                   </CardContent>

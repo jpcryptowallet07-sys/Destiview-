@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Header from "@/components/Header";
@@ -16,7 +16,24 @@ import {
 // Register GSAP ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
+interface Feedback {
+  name: string;
+  email: string;
+  tour: string;
+  rating: number;
+  comments: string;
+  timestamp: string;
+}
+
 const About = () => {
+  // State for feedback
+  const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
+  const [loadingFeedback, setLoadingFeedback] = useState(true);
+
+  // Replace with your actual Apps Script Web App URL
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw-Uw6jaSvM3uNrDIMqlCfihdxjbeNjXNoYZNix-oKquH60Xnbm7S2ucpVPNdkDXf4HUA/exec';
+
+
   // Animation refs
   const heroTitleRef = useRef<HTMLHeadingElement>(null);
   const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
@@ -46,23 +63,54 @@ const About = () => {
     },
   ];
 
-  const testimonials = [
-    {
-      quote: "Destiview made our Bali honeymoon absolutely magical. Every detail was perfect, from the hidden temples to the beachside dinners. We couldn't have asked for more!",
-      author: "Priya & Raj",
-      location: "Mumbai",
-    },
-    {
-      quote: "Our Singapore family trip was seamless from start to finish! The team's knowledge and 24/7 support made traveling with kids stress-free and enjoyable.",
-      author: "The Sharma Family",
-      location: "Delhi",
-    },
-    {
-      quote: "Professional, friendly, and incredibly knowledgeable. Destiview turned our Vietnam adventure into the trip of a lifetime. Already planning our next journey with them!",
-      author: "Ankit & Friends",
-      location: "Bengaluru",
-    },
-  ];
+  // Fetch feedback from Google Sheets
+  useEffect(() => {
+    const fetchFeedback = async () => {
+      try {
+        const response = await fetch(SCRIPT_URL);
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          setFeedbacks(result.data);
+        }
+      } catch (err) {
+        console.error('Error fetching feedback:', err);
+      } finally {
+        setLoadingFeedback(false);
+      }
+    };
+
+    fetchFeedback();
+  }, []);
+
+  // Render star rating
+  const renderStars = (rating: number) => {
+    const stars = [];
+    for (let i = 1; i <= 5; i++) {
+      stars.push(
+        <span
+          key={i}
+          style={{
+            color: i <= rating ? '#FFD700' : '#ddd',
+            fontSize: '20px'
+          }}
+        >
+          ★
+        </span>
+      );
+    }
+    return stars;
+  };
+
+  // Format date
+  const formatDate = (timestamp: string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
 
   // GSAP Animations
   useEffect(() => {
@@ -179,7 +227,7 @@ const About = () => {
     return () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
     };
-  }, []);
+  }, [feedbacks]); // Re-run animations when feedbacks load
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -275,7 +323,7 @@ const About = () => {
           </div>
         </section>
 
-        {/* Testimonials */}
+        {/* Testimonials - Dynamic from Google Sheets */}
         <section className="py-16">
           <div className="container mx-auto px-4">
             <h2 ref={testimonialsTitleRef} className="font-heading text-4xl font-bold mb-12 text-center">
@@ -283,30 +331,54 @@ const About = () => {
             </h2>
             
             <div ref={testimonialsCarouselRef} className="max-w-4xl mx-auto">
-              <Carousel className="w-full">
-                <CarouselContent>
-                  {testimonials.map((testimonial, index) => (
-                    <CarouselItem key={index}>
-                      <Card className="shadow-card">
-                        <CardContent className="p-8 md:p-12">
-                          <Quote className="h-12 w-12 text-primary/20 mb-6" />
-                          <p className="text-lg text-muted-foreground mb-6 italic">
-                            "{testimonial.quote}"
-                          </p>
-                          <div>
-                            <p className="font-semibold">{testimonial.author}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {testimonial.location}
+              {loadingFeedback ? (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">Loading testimonials...</p>
+                </div>
+              ) : feedbacks.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">
+                    No testimonials yet. Be the first to share your experience!
+                  </p>
+                </div>
+              ) : (
+                <Carousel className="w-full">
+                  <CarouselContent>
+                    {feedbacks.map((feedback, index) => (
+                      <CarouselItem key={index}>
+                        <Card className="shadow-card">
+                          <CardContent className="p-8 md:p-12">
+                            <Quote className="h-12 w-12 text-primary/20 mb-6" />
+                            
+                            {/* Star Rating */}
+                            <div className="flex justify-center mb-4">
+                              {renderStars(feedback.rating)}
+                            </div>
+                            
+                            {/* Comment */}
+                            <p className="text-lg text-muted-foreground mb-6 italic">
+                              "{feedback.comments}"
                             </p>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-              </Carousel>
+                            
+                            {/* Author Info */}
+                            <div className="text-center">
+                              <p className="font-semibold text-lg">{feedback.name}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {feedback.tour} Tour
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-2">
+                                {formatDate(feedback.timestamp)}
+                              </p>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <CarouselPrevious />
+                  <CarouselNext />
+                </Carousel>
+              )}
             </div>
           </div>
         </section>

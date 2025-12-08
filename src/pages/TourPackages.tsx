@@ -18,7 +18,7 @@ import malaysiaImage from "@/assets/malaysia.jpg";
 import thailandImage from "@/assets/thailand.jpg";
 import dubaiImage from "@/assets/dubai.jpg";
 import { Link } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Plus, Minus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 // Register GSAP ScrollTrigger
@@ -44,6 +44,8 @@ const TourPackages = () => {
     destinations: [] as string[],
     state: "",
     district: "",
+    adults: "",
+    children: "",
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,6 +63,30 @@ const TourPackages = () => {
         ? prev.destinations.filter(d => d !== destination)
         : [...prev.destinations, destination]
     }));
+  };
+
+  const incrementAdults = () => {
+    const currentValue = formData.adults === "" ? 0 : parseInt(formData.adults);
+    setFormData(prev => ({ ...prev, adults: (currentValue + 1).toString() }));
+  };
+
+  const decrementAdults = () => {
+    const currentValue = formData.adults === "" ? 0 : parseInt(formData.adults);
+    if (currentValue > 0) {
+      setFormData(prev => ({ ...prev, adults: (currentValue - 1).toString() }));
+    }
+  };
+
+  const incrementChildren = () => {
+    const currentValue = formData.children === "" ? 0 : parseInt(formData.children);
+    setFormData(prev => ({ ...prev, children: (currentValue + 1).toString() }));
+  };
+
+  const decrementChildren = () => {
+    const currentValue = formData.children === "" ? 0 : parseInt(formData.children);
+    if (currentValue > 0) {
+      setFormData(prev => ({ ...prev, children: (currentValue - 1).toString() }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -99,8 +125,11 @@ const TourPackages = () => {
       formDataToSubmit.append('Destinations', formData.destinations.join(', '));
       formDataToSubmit.append('State', formData.state);
       formDataToSubmit.append('District', formData.district);
+      formDataToSubmit.append('Adults', formData.adults || "0");
+      formDataToSubmit.append('Children', formData.children || "0");
 
       console.log('Submitting to Google Sheets...');
+      console.log('District:', formData.district); // Debug log
 
       await fetch(scriptURL, {
         method: 'POST',
@@ -124,6 +153,8 @@ const TourPackages = () => {
         destinations: [],
         state: "",
         district: "",
+        adults: "",
+        children: "",
       });
 
     } catch (error) {
@@ -140,8 +171,10 @@ const TourPackages = () => {
   };
 
   const handleWhatsApp = () => {
-    const message = `Hi! I'm interested in domestic travel packages.\n\nName: ${formData.firstName} ${formData.lastName}\nMobile: ${formData.mobile}\nEmail: ${formData.email}\nDestinations: ${formData.destinations.join(", ")}\nState: ${formData.state}\nDistrict: ${formData.district}`;
-    const whatsappUrl = `https://wa.me/6364404688?text=${encodeURIComponent(message)}`;
+    const adultsCount = formData.adults || "0";
+    const childrenCount = formData.children || "0";
+    const message = `Hi! I'm interested in domestic travel packages.\n\nName: ${formData.firstName} ${formData.lastName}\nMobile: ${formData.mobile}\nEmail: ${formData.email}\nDestinations: ${formData.destinations.join(", ")}\nState: ${formData.state}\nDistrict: ${formData.district}\nAdults: ${adultsCount}\nChildren (0-11 years): ${childrenCount}`;
+    const whatsappUrl = `https://wa.me/916364404688?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
 
@@ -528,6 +561,7 @@ const TourPackages = () => {
                             <Label htmlFor="state">State</Label>
                             <Input
                               id="state"
+                              type="text"
                               value={formData.state}
                               onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                               placeholder="Your state"
@@ -537,10 +571,88 @@ const TourPackages = () => {
                             <Label htmlFor="district">District</Label>
                             <Input
                               id="district"
+                              type="text"
                               value={formData.district}
                               onChange={(e) => setFormData({ ...formData, district: e.target.value })}
                               placeholder="Your district"
                             />
+                          </div>
+                        </div>
+
+                        {/* Adults and Children Count */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="adults">Adults (12+ years) *</Label>
+                            <div className="flex items-center gap-3">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                onClick={decrementAdults}
+                                disabled={formData.adults === "" || parseInt(formData.adults) <= 0}
+                              >
+                                <Minus className="h-4 w-4" />
+                              </Button>
+                              <Input
+                                id="adults"
+                                type="number"
+                                min="0"
+                                value={formData.adults}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  if (value === '' || (!isNaN(parseInt(value)) && parseInt(value) >= 0)) {
+                                    setFormData({ ...formData, adults: value });
+                                  }
+                                }}
+                                placeholder="0"
+                                className="text-center font-semibold"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                onClick={incrementAdults}
+                              >
+                                <Plus className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="children">Children (0-11 years)</Label>
+                            <div className="flex items-center gap-3">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                onClick={decrementChildren}
+                                disabled={formData.children === "" || parseInt(formData.children) <= 0}
+                              >
+                                <Minus className="h-4 w-4" />
+                              </Button>
+                              <Input
+                                id="children"
+                                type="number"
+                                min="0"
+                                value={formData.children}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  if (value === '' || (!isNaN(parseInt(value)) && parseInt(value) >= 0)) {
+                                    setFormData({ ...formData, children: value });
+                                  }
+                                }}
+                                placeholder="0"
+                                className="text-center font-semibold"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                onClick={incrementChildren}
+                              >
+                                <Plus className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </div>
                         </div>
 
