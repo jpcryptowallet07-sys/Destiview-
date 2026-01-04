@@ -35,7 +35,7 @@ const TermsAndConditions = () => {
                 at the time of booking, with the balance due as specified in your booking confirmation.
               </p>
               <p>
-                <strong>Payment Methods:</strong> We accept payments via bank transfer, credit/debit cards, 
+                <strong>Payment Methods:</strong> We accept payments via bank transfer,
                 and other methods as specified during booking.
               </p>
             </section>
@@ -58,6 +58,11 @@ const TermsAndConditions = () => {
                 <strong>Cancellation by Destiview:</strong> We reserve the right to cancel any booking due to 
                 unforeseen circumstances. In such cases, a full refund or alternative arrangements will be offered.
               </p>
+              
+               <p>
+                <strong>Important Notes:</strong> Refunds depend on the policies of the hotels and airlines. 
+              </p>
+
             </section>
 
             <section>
@@ -65,9 +70,7 @@ const TermsAndConditions = () => {
                 4. Travel Documents
               </h2>
               <p>
-                Clients are responsible for obtaining valid passports, visas, travel insurance, and all required 
-                travel documents. Destiview can assist with visa applications but is not responsible for visa 
-                rejections or delays.
+              Clients are responsible for obtaining valid passports, which must have at least six months of validity remaining before expiry; passports with only five months or less remaining are not accepted. Clients must also secure their own visas, travel insurance, and all other required travel documents. Destiview can assist with visa applications but is not liable for any visa refusals or processing delays.
               </p>
             </section>
 
