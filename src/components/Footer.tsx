@@ -2,8 +2,10 @@ import { Link } from "react-router-dom";
 import { Facebook, Instagram } from "lucide-react";
 import logo from "@/assets/logo background remover.png";
 
+
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+
 
   return (
     <footer className="bg-white text-gray-800">
@@ -13,6 +15,7 @@ const Footer = () => {
           <div className="space-y-4">
             <img src={logo} alt="Destiview Logo" className="h-32 w-auto" />
           </div>
+
 
           {/* Quick Links */}
           <div>
@@ -61,6 +64,7 @@ const Footer = () => {
             </ul>
           </div>
 
+
           {/* Services */}
           <div>
             <h3 className="font-heading font-semibold mb-4">Services</h3>
@@ -98,6 +102,7 @@ const Footer = () => {
             </ul>
           </div>
 
+
           {/* Social */}
           <div>
             <h3 className="font-heading font-semibold mb-4">Follow Us</h3>
@@ -124,12 +129,32 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-8 pt-8 border-t border-gray-200 text-center text-sm text-gray-600">
+
+        <div className="mt-8 pt-8 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center text-sm text-gray-600">
           <p>&copy; {currentYear} Destiview. All rights reserved.</p>
+          <div className="flex gap-4 mt-2 sm:mt-0">
+            <Link 
+              to="/terms-and-conditions" 
+              className="group inline-block transition-all duration-300"
+              style={{ color: '#2a805d' }}
+            >
+              Terms & Conditions
+              <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
+            </Link>
+            <Link 
+              to="/privacy-policy" 
+              className="group inline-block transition-all duration-300"
+              style={{ color: '#2a805d' }}
+            >
+              Privacy Policy
+              <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
   );
 };
+
 
 export default Footer;

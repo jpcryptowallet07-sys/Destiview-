@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plane, MapPin, Calendar, Users, Shield, CreditCard } from "lucide-react";
+import { Plane, Shield, CreditCard, AlertCircle, Clock, RefreshCw, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
 
 // Register GSAP ScrollTrigger
@@ -16,10 +16,8 @@ const FlightBooking = () => {
   const heroTitleRef = useRef<HTMLHeadingElement>(null);
   const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
   const featureCardsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const popularRoutesTitleRef = useRef<HTMLHeadingElement>(null);
-  const routeCardsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const servicesTitleRef = useRef<HTMLHeadingElement>(null);
-  const serviceItemsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const termsTitleRef = useRef<HTMLHeadingElement>(null);
+  const termsItemsRef = useRef<(HTMLDivElement | null)[]>([]);
   const ctaButtonRef = useRef<HTMLDivElement>(null);
 
   const features = [
@@ -45,13 +43,22 @@ const FlightBooking = () => {
     },
   ];
 
-  const popularRoutes = [
-    { from: "India", to: "Singapore", price: "₹12,500" },
-    { from: "India", to: "Dubai", price: "₹15,800" },
-    { from: "India", to: "Thailand", price: "₹18,200" },
-    { from: "India", to: "Malaysia", price: "₹16,500" },
-    { from: "India", to: "Bali", price: "₹22,000" },
-    { from: "India", to: "Vietnam", price: "₹19,500" },
+  const flightTerms = [
+    {
+      icon: <AlertCircle className="h-6 w-6 text-primary" />,
+      title: "Airfare Subject to Change",
+      description: "Airfare is subject to change until the ticket is issued. We recommend confirming and issuing tickets promptly to lock in the fare.",
+    },
+    {
+      icon: <Clock className="h-6 w-6 text-primary" />,
+      title: "Flight Delays & Cancellations",
+      description: "Destiview is not responsible for flight delays, cancellations, or rescheduling by airlines. These are beyond our control and handled by the respective airlines.",
+    },
+    {
+      icon: <RefreshCw className="h-6 w-6 text-primary" />,
+      title: "Airport Transfers",
+      description: "Airport transfers are provided as per itinerary only. Any additional transfers or changes must be requested in advance and may incur extra charges.",
+    },
   ];
 
   // GSAP Animations
@@ -91,10 +98,10 @@ const FlightBooking = () => {
       ease: "back.out(1.7)",
     });
 
-    // Popular routes title animation
-    gsap.from(popularRoutesTitleRef.current, {
+    // Terms title animation
+    gsap.from(termsTitleRef.current, {
       scrollTrigger: {
-        trigger: popularRoutesTitleRef.current,
+        trigger: termsTitleRef.current,
         start: "top 80%",
         toggleActions: "play none none none",
       },
@@ -103,41 +110,14 @@ const FlightBooking = () => {
       duration: 0.8,
     });
 
-    // Route cards stagger animation
-    gsap.from(routeCardsRef.current, {
+    // Terms items stagger animation
+    gsap.from(termsItemsRef.current, {
       scrollTrigger: {
-        trigger: routeCardsRef.current[0],
+        trigger: termsItemsRef.current[0],
         start: "top 85%",
         toggleActions: "play none none none",
       },
-      y: 50,
-      opacity: 0,
-      scale: 0.9,
-      duration: 0.6,
-      stagger: 0.1,
-      ease: "power2.out",
-    });
-
-    // Services title animation
-    gsap.from(servicesTitleRef.current, {
-      scrollTrigger: {
-        trigger: servicesTitleRef.current,
-        start: "top 80%",
-        toggleActions: "play none none none",
-      },
-      y: 50,
-      opacity: 0,
-      duration: 0.8,
-    });
-
-    // Service items stagger animation
-    gsap.from(serviceItemsRef.current, {
-      scrollTrigger: {
-        trigger: serviceItemsRef.current[0],
-        start: "top 85%",
-        toggleActions: "play none none none",
-      },
-      x: -40,
+      y: 40,
       opacity: 0,
       duration: 0.7,
       stagger: 0.15,
@@ -200,110 +180,46 @@ const FlightBooking = () => {
                 ))}
               </div>
 
-              <Card className="p-8 shadow-card mb-12">
-                <h2 ref={popularRoutesTitleRef} className="font-heading text-3xl font-bold mb-6 text-center">
-                  Popular Routes
+              <Card className="p-8 shadow-card mb-12 bg-amber-50 border-amber-200">
+                <h2 ref={termsTitleRef} className="font-heading text-3xl font-bold mb-6">
+                  Flights & Transfers Policy
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {popularRoutes.map((route, index) => (
+                <div className="space-y-6">
+                  {flightTerms.map((term, index) => (
                     <div
-                      key={index}
+                      key={term.title}
                       ref={(el) => {
-                        routeCardsRef.current[index] = el;
+                        termsItemsRef.current[index] = el;
                       }}
+                      className="flex gap-4 bg-white p-6 rounded-lg shadow-sm"
                     >
-                      <Card className="p-6 border-2 hover:border-primary transition-colors">
-                        <div className="flex items-center gap-3 mb-3">
-                          <MapPin className="h-5 w-5 text-primary" />
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-semibold">{route.from}</span>
-                              <Plane className="h-4 w-4 text-muted-foreground" />
-                              <span className="font-semibold">{route.to}</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between mt-4">
-                          <span className="text-sm text-muted-foreground">Starting from</span>
-                          <span className="font-bold text-xl text-primary">{route.price}</span>
-                        </div>
-                      </Card>
+                      <div className="flex-shrink-0">{term.icon}</div>
+                      <div>
+                        <h3 className="font-semibold text-lg mb-2">{term.title}</h3>
+                        <p className="text-muted-foreground">{term.description}</p>
+                      </div>
                     </div>
                   ))}
                 </div>
+                <div className="mt-6 p-4 bg-white rounded-lg border-l-4 border-primary">
+                  <p className="text-sm text-muted-foreground">
+                    <strong>Important:</strong> Please review our complete{" "}
+                    <Link to="/terms-and-conditions" className="text-primary hover:underline">
+                      Terms & Conditions
+                    </Link>{" "}
+                    for detailed information about flight bookings, cancellations, and refund policies.
+                  </p>
+                </div>
               </Card>
 
-              <Card className="p-8 shadow-card">
-                <h2 ref={servicesTitleRef} className="font-heading text-3xl font-bold mb-6">
-                  Our Flight Services
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                  <div
-                    ref={(el) => {
-                      serviceItemsRef.current[0] = el;
-                    }}
-                    className="flex gap-4"
-                  >
-                    <Users className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">Group Bookings</h3>
-                      <p className="text-muted-foreground">
-                        Special discounts for group travel with dedicated support
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    ref={(el) => {
-                      serviceItemsRef.current[1] = el;
-                    }}
-                    className="flex gap-4"
-                  >
-                    <Calendar className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">Multi-City Bookings</h3>
-                      <p className="text-muted-foreground">
-                        Plan complex itineraries with multiple destinations
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    ref={(el) => {
-                      serviceItemsRef.current[2] = el;
-                    }}
-                    className="flex gap-4"
-                  >
-                    <Shield className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">Travel Insurance</h3>
-                      <p className="text-muted-foreground">
-                        Comprehensive travel insurance options available
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    ref={(el) => {
-                      serviceItemsRef.current[3] = el;
-                    }}
-                    className="flex gap-4"
-                  >
-                    <CreditCard className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">EMI Options</h3>
-                      <p className="text-muted-foreground">
-                        Easy installment plans for your convenience
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div ref={ctaButtonRef} className="text-center">
-                  <Link to="/contact">
-                    <Button size="lg">
-                      <Plane className="mr-2 h-5 w-5" />
-                      Book Your Flight
-                    </Button>
-                  </Link>
-                </div>
-              </Card>
+              <div ref={ctaButtonRef} className="text-center">
+                <Link to="/contact">
+                  <Button size="lg">
+                    <Plane className="mr-2 h-5 w-5" />
+                    Book Your Flight
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
         </section>
