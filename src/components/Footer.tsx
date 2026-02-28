@@ -130,19 +130,33 @@ const Footer = () => {
         </div>
 
 
-        <div className="mt-8 pt-8 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center text-sm text-gray-600">
-          <p>&copy; {currentYear} Destiview. All rights reserved.</p>
-          <div className="flex gap-4 mt-2 sm:mt-0">
-            <Link 
-              to="/terms-and-conditions" 
+        <div className="mt-8 pt-8 border-t border-gray-200 flex flex-col sm:flex-row items-center text-sm text-gray-600">
+          <p className="sm:flex-1">&copy; {currentYear} Destiview. All rights reserved.</p>
+          <a
+            href="https://www.jpworks.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 mt-2 sm:mt-0 hover:opacity-80 transition-opacity duration-300"
+          >
+            Built by
+            <span className="font-bold">
+              <span style={{ color: '#2a805d' }}>JP</span>
+              <span style={{ color: '#1a1a2e' }}>works</span>
+              <span style={{ color: '#1a1a2e' }}>.</span>
+              <span style={{ color: '#2a805d' }}>_</span>
+            </span>
+          </a>
+          <div className="flex items-center gap-4 mt-2 sm:mt-0 sm:flex-1 sm:justify-end">
+            <Link
+              to="/terms-and-conditions"
               className="group inline-block transition-all duration-300"
               style={{ color: '#2a805d' }}
             >
               Terms & Conditions
               <span className="block max-w-0 group-hover:max-w-full group-active:max-w-full transition-all duration-500 h-0.5" style={{ backgroundColor: '#2a805d' }}></span>
             </Link>
-            <Link 
-              to="/privacy-policy" 
+            <Link
+              to="/privacy-policy"
               className="group inline-block transition-all duration-300"
               style={{ color: '#2a805d' }}
             >
